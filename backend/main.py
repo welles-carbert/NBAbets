@@ -12,7 +12,7 @@ from pydantic import BaseModel
 
 from . import config, db
 from .connectors import gemini
-from .pipeline import evaluate, ledger, refresh
+from .pipeline import evaluate, grade, ledger, refresh
 
 conn = None
 
@@ -134,6 +134,12 @@ def pick_packet(pick_id: int):
 def bankroll():
     """Paper bankroll: balance, record, ROI and the full balance history."""
     return ledger.summary(conn)
+
+
+@app.post("/api/grade")
+def run_grade():
+    """Settle open paper bets whose games are final. Also runs on every launch."""
+    return grade.run_grading(conn)
 
 
 @app.get("/api/bets")
