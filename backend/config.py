@@ -60,6 +60,7 @@ RISK_LEVELS = {
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash")
 GEMINI_TIMEOUT_S = int(os.getenv("NBABETS_GEMINI_TIMEOUT", "60"))
+FORCE_OFFLINE_AI = os.getenv("NBABETS_OFFLINE_AI", "0") == "1"  # skip Gemini even with a key
 
 # ---------- Injury report ----------
 INJURY_REPORT_URL = os.getenv("INJURY_REPORT_URL", "").strip()  # optional manual override

@@ -3,13 +3,16 @@
 Run:  python -m uvicorn backend.main:app --port 8000   (or use start.bat / start.sh)
 Docs: http://localhost:8000/docs
 """
+import json
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
 
 from . import config, db
-from .pipeline import refresh
+from .connectors import gemini
+from .pipeline import evaluate, refresh
 
 conn = None
 
@@ -71,6 +74,53 @@ def game_markets(game_id: str, market_type: str | None = None):
     if not rows and not conn.execute("SELECT 1 FROM games WHERE game_id = ?", (game_id,)).fetchone():
         raise HTTPException(404, "game not found")
     return {"game_id": game_id, "markets": rows}
+
+
+class EvaluateRequest(BaseModel):
+    game_ids: list[str]
+    bet_types: list[str] = list(config.BET_TYPES)
+    budget_min: float = 10
+    budget_max: float = 20
+    risk: str = "medium"
+
+
+@app.get("/api/options")
+def options():
+    """Bet types and risk levels the UI can offer."""
+    return {"bet_types": list(config.BET_TYPES), "risk_levels": config.RISK_LEVELS,
+            "budgets": [[1, 10], [10, 20], [20, 30], [30, 40], [40, 50]],
+            "ai": "gemini" if gemini.available() else "offline"}
+
+
+@app.post("/api/evaluate")
+def run_evaluate(req: EvaluateRequest):
+    """Rank the best bets for the chosen games and types, and place them on paper."""
+    try:
+        return evaluate.run_evaluation(conn, req.game_ids, req.bet_types, req.budget_min, req.budget_max, req.risk)
+    except evaluate.EvaluationError as exc:
+        raise HTTPException(400, str(exc))
+
+
+@app.get("/api/runs/latest")
+def latest_run():
+    run = conn.execute("SELECT * FROM eval_runs ORDER BY run_id DESC LIMIT 1").fetchone()
+    if not run:
+        return {"run": None, "picks": []}
+    picks = db.rows_to_dicts(conn.execute(
+        "SELECT p.*, b.bet_id, b.status AS bet_status FROM picks p LEFT JOIN paper_bets b USING (pick_id) "
+        "WHERE p.run_id = ? ORDER BY p.rank", (run["run_id"],)))
+    for p in picks:
+        p.pop("packet", None)
+    return {"run": db.rows_to_dicts([run])[0], "picks": picks}
+
+
+@app.get("/api/picks/{pick_id}/packet")
+def pick_packet(pick_id: int):
+    """The exact data the AI saw for this pick."""
+    r = conn.execute("SELECT packet FROM picks WHERE pick_id = ?", (pick_id,)).fetchone()
+    if not r:
+        raise HTTPException(404, "pick not found")
+    return json.loads(r["packet"] or "null")
 
 
 # Frontend (static files). Mounted last so /api routes win.
