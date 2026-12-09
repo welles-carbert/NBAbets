@@ -7,12 +7,13 @@ import json
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Query
+from fastapi.responses import StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from . import config, db
 from .connectors import gemini
-from .pipeline import evaluate, grade, ledger, refresh
+from .pipeline import chat, evaluate, grade, ledger, refresh
 
 conn = None
 
@@ -134,6 +135,20 @@ def pick_packet(pick_id: int):
 def bankroll():
     """Paper bankroll: balance, record, ROI and the full balance history."""
     return ledger.summary(conn)
+
+
+class ChatRequest(BaseModel):
+    message: str
+    game_ids: list[str] = []
+    history: list[dict] = []
+
+
+@app.post("/api/chat")
+def run_chat(req: ChatRequest):
+    """Streamed answer grounded in tonight's data and the latest picks."""
+    if not req.message.strip():
+        raise HTTPException(400, "message is empty")
+    return StreamingResponse(chat.answer(conn, req.message, req.history, req.game_ids), media_type="text/plain")
 
 
 @app.post("/api/grade")
