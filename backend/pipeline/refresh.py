@@ -9,17 +9,19 @@ import threading
 from datetime import datetime, timedelta
 
 from .. import config, db
-from ..connectors import nba_stats, polymarket
+from ..connectors import injuries, nba_stats, polymarket
 from . import projections
 
-SOURCES = ("nba_games", "nba_team_form", "nba_player_logs", "polymarket")
+SOURCES = ("nba_games", "nba_team_form", "nba_player_logs", "injuries", "polymarket")
+# Only these decide staleness; a missing injury report should not force a refresh on every launch.
+CORE_SOURCES = ("nba_games", "polymarket")
 _lock = threading.Lock()
 
 
 def is_stale(conn: sqlite3.Connection) -> bool:
     rows = {r["source"]: r["last_success"] for r in conn.execute("SELECT source, last_success FROM refresh_log")}
     cutoff = config.utc_now() - timedelta(minutes=config.STALE_MINUTES)
-    for source in SOURCES:
+    for source in CORE_SOURCES:
         ts = rows.get(source)
         if not ts or datetime.fromisoformat(ts) < cutoff:
             return True
@@ -54,6 +56,13 @@ def run_refresh(conn: sqlite3.Connection, force: bool = False) -> dict:
             db.record_refresh(conn, "nba_games", ok=True, rows=len(games))
         else:  # fall back to whatever we already have for today
             games = db.rows_to_dicts(conn.execute("SELECT * FROM games WHERE game_date = ?", (game_date.isoformat(),)))
+
+        inj = _step(conn, "injuries", lambda: injuries.fetch_injuries(game_date, games), summary)
+        if inj is not None:
+            conn.execute("DELETE FROM injuries WHERE game_date = ?", (game_date.isoformat(),))
+            conn.commit()
+            db.upsert(conn, "injuries", inj, ["name_key", "team_tricode", "game_date"])
+            db.record_refresh(conn, "injuries", ok=True, rows=len(inj))
 
         form = _step(conn, "nba_team_form", lambda: nba_stats.fetch_team_form(season), summary)
         if form is not None:
