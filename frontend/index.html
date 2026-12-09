@@ -1,79 +1,110 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>NBAbets · Data status</title>
-  <style>
-    :root { --bg:#0f1420; --card:#171e2e; --line:#26304a; --text:#e8ecf4; --muted:#8a94ab; --ok:#3ccf91; --bad:#ff6b6b; --accent:#ff8a3d; }
-    * { box-sizing: border-box; }
-    body { margin:0; font:15px/1.5 system-ui, -apple-system, Segoe UI, sans-serif; background:var(--bg); color:var(--text); }
-    main { max-width: 880px; margin: 0 auto; padding: 32px 20px 64px; }
-    h1 { margin:0 0 4px; font-size:24px; }
-    .sub { color:var(--muted); margin:0 0 24px; }
-    .bar { display:flex; gap:12px; align-items:center; margin-bottom:20px; flex-wrap:wrap; }
-    button { background:var(--accent); color:#111; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; }
-    button:disabled { opacity:.5; cursor:wait; }
-    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:12px; }
-    .row { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
-    .muted { color:var(--muted); }
-    .ok { color:var(--ok); } .bad { color:var(--bad); }
-    .chips span { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:2px 10px; margin:6px 6px 0 0; font-size:13px; color:var(--muted); }
-    code { color:var(--accent); }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NBAbets</title>
+<link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-<main>
-  <h1>NBAbets</h1>
-  <p class="sub">Milestone 1 status page: shows that data is flowing. The full picks UI arrives in milestone 7.</p>
-
-  <div class="bar">
-    <button id="refresh">Refresh data</button>
-    <span id="msg" class="muted"></span>
+<header class="top">
+  <div class="brand"><span class="logo">●</span> NBAbets <span class="muted small" id="nbaDate"></span></div>
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-view="tonight">Tonight</button>
+    <button class="tab" data-view="picks">Picks</button>
+    <button class="tab" data-view="results">Results</button>
+  </nav>
+  <div class="chips">
+    <span class="chip" id="aiChip">AI …</span>
+    <span class="chip" id="bankChip">Bankroll …</span>
+    <button class="ghost" id="chatToggle">Chat</button>
   </div>
+</header>
 
-  <div class="card"><strong>Data sources</strong><div id="sources" class="muted">Loading…</div></div>
-  <h2 style="font-size:18px;margin:24px 0 12px">Tonight's games</h2>
-  <div id="games" class="muted">Loading…</div>
+<div class="layout">
+<main>
+  <!-- ============ TONIGHT ============ -->
+  <section id="view-tonight" class="view">
+    <div class="fresh card">
+      <div class="row between">
+        <strong>Data</strong>
+        <div class="row gap"><span id="freshMsg" class="muted small"></span><button id="refreshBtn" class="ghost">Refresh</button></div>
+      </div>
+      <div id="sources" class="sources"></div>
+    </div>
+
+    <div class="row between section-head">
+      <h2>1 · Pick games</h2>
+      <button class="link" id="selectAll">Select all</button>
+    </div>
+    <div id="games" class="games"><div class="muted">Loading tonight's slate…</div></div>
+
+    <h2 class="section-head">2 · Pick bet types</h2>
+    <div id="types" class="pills"></div>
+
+    <h2 class="section-head">3 · Budget and risk</h2>
+    <div class="card builder">
+      <label>Stake per bet<select id="budget"></select></label>
+      <div>
+        <div class="label">Risk</div>
+        <div class="seg" id="risk">
+          <button data-risk="low">Low</button><button data-risk="medium" class="on">Medium</button><button data-risk="high">High</button>
+        </div>
+        <div class="muted small" id="riskHelp"></div>
+      </div>
+    </div>
+
+    <div class="row gap evaluate-row">
+      <button id="evaluateBtn" class="primary" disabled>Find best bets</button>
+      <span id="evalMsg" class="muted"></span>
+    </div>
+  </section>
+
+  <!-- ============ PICKS ============ -->
+  <section id="view-picks" class="view hidden">
+    <div class="row between section-head">
+      <div><h2>Top picks</h2><div class="muted small" id="runMeta"></div></div>
+      <button id="copySlip" class="ghost" disabled>Copy slip</button>
+    </div>
+    <div id="picks" class="picks"><div class="muted">No picks yet. Choose games on Tonight and press Find best bets.</div></div>
+    <p class="muted small disclaimer">Paper bets only: the app never places real wagers. "Take at" is the worst price still worth it if you place the bet yourself in another app. Follow your state's laws and age limits.</p>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section id="view-results" class="view hidden">
+    <div class="row between section-head">
+      <h2>Results</h2>
+      <div class="row gap"><span id="gradeMsg" class="muted small"></span><button id="gradeBtn" class="ghost">Grade finished games</button></div>
+    </div>
+    <div class="tiles" id="tiles"></div>
+    <div class="card"><div class="label">Settled bankroll over time (open bets not counted until graded)</div><div id="chart"></div></div>
+    <div class="row between section-head">
+      <h3>Paper bets</h3>
+      <select id="betFilter"><option value="">All</option><option value="open">Open</option><option value="won">Won</option><option value="lost">Lost</option><option value="void">Void</option></select>
+    </div>
+    <div class="table-wrap"><table id="bets"><thead><tr><th>Date</th><th>Bet</th><th>Price</th><th>Stake</th><th>Status</th><th>Result</th></tr></thead><tbody></tbody></table></div>
+  </section>
 </main>
 
-<script>
-const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const localTime = (iso) => iso ? new Date(iso).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"}) : "TBD";
-const ago = (iso) => { if (!iso) return "never"; const m = Math.round((Date.now() - new Date(iso)) / 60000); return m < 1 ? "just now" : m + " min ago"; };
+<!-- ============ CHAT ============ -->
+<aside id="chat" class="chat hidden">
+  <div class="row between chat-head"><strong>Ask the AI</strong><button class="link" id="chatClear">Clear</button></div>
+  <div class="muted small">Answers come only from tonight's data and picks.</div>
+  <div id="chatLog" class="chat-log"></div>
+  <form id="chatForm" class="chat-form">
+    <input id="chatInput" placeholder="e.g. Why is the top pick ranked first?" autocomplete="off">
+    <button class="primary" type="submit">Send</button>
+  </form>
+</aside>
+</div>
 
-async function loadStatus() {
-  const s = await (await fetch("/api/status")).json();
-  if (!s.sources.length) { $("sources").textContent = "No data yet. Press Refresh."; return; }
-  $("sources").innerHTML = s.sources.map((r) =>
-    `<div class="row"><span>${esc(r.source)}</span><span>${r.last_error
-      ? `<span class="bad">error</span> <span class="muted">${esc(r.last_error)}</span>`
-      : `<span class="ok">ok</span> · ${r.rows} rows · ${ago(r.last_success)}`}</span></div>`).join("");
-}
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="row between"><strong id="modalTitle">What the AI saw</strong><button class="link" id="modalClose">Close</button></div>
+    <div id="modalBody"></div>
+  </div>
+</div>
 
-async function loadGames() {
-  const d = await (await fetch("/api/games/today")).json();
-  if (!d.games.length) { $("games").textContent = `No games found for ${d.game_date}.`; return; }
-  $("games").innerHTML = d.games.map((g) => {
-    const chips = Object.entries(g.markets).map(([t, n]) => `<span>${esc(t)} × ${n}</span>`).join("") || "<span>no markets</span>";
-    return `<div class="card"><div class="row"><strong>${esc(g.away_name)} @ ${esc(g.home_name)}</strong>
-      <span class="muted">${localTime(g.tip_utc)}</span></div><div class="chips">${chips}</div></div>`;
-  }).join("");
-}
-
-async function refresh(force) {
-  $("refresh").disabled = true; $("msg").textContent = "Refreshing… (about a minute on live data)";
-  try {
-    const r = await (await fetch(`/api/refresh?force=${force}`, {method: "POST"})).json();
-    $("msg").textContent = r.skipped ? `Skipped: ${r.reason}` : (r.ok ? "Refreshed." : "Refreshed with errors (see sources).");
-  } catch (e) { $("msg").textContent = "Refresh failed: " + e; }
-  $("refresh").disabled = false;
-  await Promise.all([loadStatus(), loadGames()]);
-}
-
-$("refresh").onclick = () => refresh(true);
-refresh(false);  // auto-refresh on open if data is stale
-</script>
+<script src="/app.js"></script>
 </body>
 </html>

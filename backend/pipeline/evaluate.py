@@ -49,6 +49,8 @@ def _offline_assessment(c: dict) -> dict:
     edge = c["model_prob"] - c["market_prob"]
     flags = c.get("flags") or []
     conf = "high" if edge >= 0.06 and not flags else "medium" if edge >= 0.03 else "low"
+    if conf == "high" and (c["volume"] or 0) < 20000:
+        conf = "medium"  # thin markets move easily; don't call them high confidence
     if any("Questionable" in f or "Doubtful" in f or "only" in f for f in flags):
         conf = "low"
     pros, cons = [], []
@@ -58,7 +60,9 @@ def _offline_assessment(c: dict) -> dict:
         elif c["market_type"] == "total":
             pros.append(f"Projected total {c['model_mean']:.1f} vs a line of {c['line']:g}")
         else:
-            pros.append(f"Projected home margin {c['model_mean']:+.1f} points")
+            margin = c["model_mean"] if c["side"] == c.get("home") else -c["model_mean"]
+            verb = "win" if margin >= 0 else "lose"
+            pros.append(f"Projects {c['side']} to {verb} by {abs(margin):.1f} points")
     pros.append(f"Model {c['model_prob']:.0%} vs market {c['market_prob']:.0%}")
     cons.extend(flags[:2])
     if c["volume"] is not None and c["volume"] < 10000:
@@ -108,7 +112,7 @@ def gather_candidates(conn, game: dict, bet_types: set[str], min_volume: float) 
                 "market_type": m["market_type"], "label": o["label"], "outcome_index": o["index"],
                 "outcome": o["outcome"], "side": o["side"], "subject": o["subject"], "line": o["line"],
                 "market_prob": round(p, 4), "model_prob": round(q, 4), "model_mean": m["proj_mean"],
-                "volume": m["volume"], "flags": flags,
+                "volume": m["volume"], "flags": flags, "home": game["home_tricode"],
             })
     return out
 

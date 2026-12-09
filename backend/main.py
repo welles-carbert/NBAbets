@@ -12,7 +12,7 @@ from pydantic import BaseModel
 
 from . import config, db
 from .connectors import gemini
-from .pipeline import evaluate, refresh
+from .pipeline import evaluate, ledger, refresh
 
 conn = None
 
@@ -58,8 +58,15 @@ def games_today():
         (today,),
     ):
         counts.setdefault(r["game_id"], {})[r["market_type"]] = r["n"]
+    inj: dict[str, list] = {}
+    for r in conn.execute(
+        "SELECT player_name, team_tricode, status FROM injuries WHERE game_date = ? "
+        "AND status IN ('Out', 'Doubtful', 'Questionable') ORDER BY status, player_name", (today,)
+    ):
+        inj.setdefault(r["team_tricode"], []).append(dict(r))
     for g in games:
         g["markets"] = counts.get(g["game_id"], {})
+        g["injuries"] = inj.get(g["home_tricode"], []) + inj.get(g["away_tricode"], [])
     unmatched = counts.get(None, {})
     return {"game_date": today, "games": games, "unmatched_markets": unmatched}
 
@@ -121,6 +128,22 @@ def pick_packet(pick_id: int):
     if not r:
         raise HTTPException(404, "pick not found")
     return json.loads(r["packet"] or "null")
+
+
+@app.get("/api/bankroll")
+def bankroll():
+    """Paper bankroll: balance, record, ROI and the full balance history."""
+    return ledger.summary(conn)
+
+
+@app.get("/api/bets")
+def bets(status: str | None = None, limit: int = 200):
+    sql, args = "SELECT * FROM paper_bets", []
+    if status:
+        sql += " WHERE status = ?"
+        args.append(status)
+    rows = db.rows_to_dicts(conn.execute(sql + " ORDER BY bet_id DESC LIMIT ?", [*args, limit]))
+    return {"bets": rows}
 
 
 # Frontend (static files). Mounted last so /api routes win.

@@ -46,3 +46,31 @@ def test_unknown_game_404(client):
 
 def test_frontend_served(client):
     assert "NBAbets" in client.get("/").text
+
+
+def test_evaluate_endpoint_and_ledger(client, monkeypatch):
+    monkeypatch.setattr(config, "GEMINI_API_KEY", "")
+    client.post("/api/refresh?force=true")
+    ids = [g["game_id"] for g in client.get("/api/games/today").json()["games"]]
+    r = client.post("/api/evaluate", json={"game_ids": ids, "budget_min": 10, "budget_max": 20, "risk": "medium"})
+    assert r.status_code == 200, r.text
+    picks = r.json()["picks"]
+    assert picks and all(p["bet_id"] for p in picks)
+    packet = client.get(f"/api/picks/{picks[0]['pick_id']}/packet").json()
+    assert packet["candidates"] and packet["game"]
+    bank = client.get("/api/bankroll").json()
+    assert bank["open"] == len(picks) and bank["balance"] < bank["starting"]
+    assert len(client.get("/api/bets?status=open").json()["bets"]) == len(picks)
+    latest = client.get("/api/runs/latest").json()
+    assert latest["run"]["n_picks"] == len(picks)
+
+
+def test_evaluate_rejects_bad_risk(client):
+    client.post("/api/refresh?force=true")
+    r = client.post("/api/evaluate", json={"game_ids": ["x"], "risk": "yolo"})
+    assert r.status_code == 400
+
+
+def test_frontend_assets_served(client):
+    assert client.get("/app.js").status_code == 200
+    assert client.get("/styles.css").status_code == 200

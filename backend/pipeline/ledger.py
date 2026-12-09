@@ -67,7 +67,12 @@ def summary(conn) -> dict:
     settled = [s for s in ("won", "lost") if s in by]
     staked = sum(by[s]["staked"] for s in settled)
     returned = sum(by[s]["returned"] for s in settled)
-    history = [dict(r) for r in conn.execute("SELECT ts, kind, amount, balance_after FROM bankroll_events ORDER BY id")]
+    # Settled bankroll over time: start + profit of each bet when it settles (open stakes not counted as losses)
+    history, running = [{"ts": None, "balance_after": config.STARTING_BANKROLL}], config.STARTING_BANKROLL
+    for r in conn.execute("SELECT settled_at, stake, payout FROM paper_bets WHERE status IN ('won','lost','void') "
+                          "ORDER BY settled_at, bet_id"):
+        running = round(running + (r["payout"] or 0) - r["stake"], 2)
+        history.append({"ts": r["settled_at"], "balance_after": running})
     return {
         "balance": balance(conn),
         "starting": config.STARTING_BANKROLL,
