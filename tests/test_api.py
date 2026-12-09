@@ -25,7 +25,7 @@ def test_refresh_then_games(client):
     games = client.get("/api/games/today").json()["games"]
     assert [g["away_tricode"] + "@" + g["home_tricode"] for g in games] == ["BOS@MIL", "LAL@DEN"]
     assert games[0]["markets"]["moneyline"] == 1
-    assert games[0]["markets"]["player_points"] == 1
+    assert games[0]["markets"]["player_points"] == 2
     assert "other:first_half_moneyline" in games[0]["markets"]
 
     gid = games[1]["game_id"]

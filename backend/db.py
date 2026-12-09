@@ -78,6 +78,98 @@ CREATE TABLE IF NOT EXISTS markets (
 );
 CREATE INDEX IF NOT EXISTS idx_markets_game ON markets (game_id, market_type);
 
+CREATE TABLE IF NOT EXISTS injuries (
+    name_key       TEXT NOT NULL,          -- normalized player name
+    team_tricode   TEXT NOT NULL,
+    game_date      TEXT NOT NULL,
+    player_name    TEXT,
+    status         TEXT,                   -- Out, Doubtful, Questionable, Probable, Available
+    reason         TEXT,
+    report_url     TEXT,
+    updated_at     TEXT NOT NULL,
+    PRIMARY KEY (name_key, team_tricode, game_date)
+);
+
+CREATE TABLE IF NOT EXISTS projections (
+    market_id      TEXT PRIMARY KEY,
+    game_id        TEXT,
+    market_type    TEXT,
+    subject        TEXT,                   -- player name, or 'game'
+    mean           REAL,                   -- projected stat / margin / total
+    sd             REAL,
+    probs          TEXT,                   -- JSON list aligned with the market's outcomes
+    flags          TEXT,                   -- JSON list of notes (injuries, small sample, ...)
+    method         TEXT,
+    updated_at     TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS eval_runs (
+    run_id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    created_at     TEXT NOT NULL,
+    game_date      TEXT,
+    params         TEXT,                   -- JSON: game_ids, bet_types, budget, risk
+    ai_status      TEXT,                   -- 'gemini' or 'offline: <reason>'
+    n_candidates   INTEGER,
+    n_picks        INTEGER
+);
+
+CREATE TABLE IF NOT EXISTS picks (
+    pick_id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    run_id         INTEGER NOT NULL,
+    rank           INTEGER,
+    market_id      TEXT,
+    game_id        TEXT,
+    market_type    TEXT,
+    label          TEXT,                   -- e.g. 'Bucks -1.5', 'Over 228.5', 'J. Doe Over 27.5 pts'
+    outcome_index  INTEGER,
+    outcome        TEXT,
+    side           TEXT,                   -- team tricode, 'over' or 'under'
+    subject        TEXT,
+    line           REAL,                   -- line from this outcome's point of view
+    market_price   REAL,
+    model_prob     REAL,
+    ai_prob        REAL,
+    edge           REAL,
+    ev             REAL,
+    confidence     TEXT,
+    stake          REAL,
+    take_at        TEXT,                   -- American odds, e.g. '-115'
+    pros           TEXT,
+    cons           TEXT,
+    packet         TEXT,                   -- JSON the AI saw
+    created_at     TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS paper_bets (
+    bet_id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    pick_id        INTEGER,
+    game_id        TEXT,
+    game_date      TEXT,
+    market_type    TEXT,
+    label          TEXT,
+    side           TEXT,
+    subject        TEXT,
+    line           REAL,
+    price          REAL,
+    stake          REAL,
+    potential_payout REAL,
+    status         TEXT NOT NULL,          -- open, won, lost, void
+    payout         REAL,
+    result_note    TEXT,
+    placed_at      TEXT NOT NULL,
+    settled_at     TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_bets_status ON paper_bets (status, game_date);
+
+CREATE TABLE IF NOT EXISTS bankroll_events (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts             TEXT NOT NULL,
+    kind           TEXT NOT NULL,          -- deposit, stake, payout, refund
+    amount         REAL NOT NULL,          -- signed
+    bet_id         INTEGER,
+    balance_after  REAL NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS refresh_log (
     source        TEXT PRIMARY KEY,
     last_attempt  TEXT,
@@ -134,12 +226,18 @@ def record_refresh(conn: sqlite3.Connection, source: str, ok: bool, rows: int = 
     conn.commit()
 
 
+JSON_COLUMNS = ("outcomes", "prices", "probs", "flags", "pros", "cons", "params", "packet")
+
+
 def rows_to_dicts(rows: Iterable[sqlite3.Row]) -> list[dict]:
     out = []
     for r in rows:
         d = dict(r)
-        for k in ("outcomes", "prices"):
+        for k in JSON_COLUMNS:
             if isinstance(d.get(k), str):
-                d[k] = json.loads(d[k])
+                try:
+                    d[k] = json.loads(d[k])
+                except ValueError:
+                    pass
         out.append(d)
     return out

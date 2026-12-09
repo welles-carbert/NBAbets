@@ -10,6 +10,7 @@ from datetime import datetime, timedelta
 
 from .. import config, db
 from ..connectors import nba_stats, polymarket
+from . import projections
 
 SOURCES = ("nba_games", "nba_team_form", "nba_player_logs", "polymarket")
 _lock = threading.Lock()
@@ -77,6 +78,11 @@ def run_refresh(conn: sqlite3.Connection, force: bool = False) -> dict:
             db.upsert(conn, "markets", markets, ["market_id"])
             db.record_refresh(conn, "polymarket", ok=True, rows=len(markets))
             summary["polymarket"]["unmatched"] = sum(1 for m in markets if not m["game_id"])
+
+        try:
+            summary["projections"] = {"ok": True, "rows": projections.run_projections(conn)}
+        except Exception as exc:
+            summary["projections"] = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
 
         summary["ok"] = all(v.get("ok") for k, v in summary.items() if k in SOURCES)
         return summary
