@@ -29,6 +29,7 @@ function show(view) {
 }
 document.querySelectorAll(".tab").forEach((t) => (t.onclick = () => show(t.dataset.view)));
 $("chatToggle").onclick = () => $("chat").classList.toggle("hidden");
+$("chatClose").onclick = () => $("chat").classList.add("hidden");
 
 // ---------------- data freshness ----------------
 async function loadStatus() {

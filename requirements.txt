@@ -1,7 +1,15 @@
+# Web server and API
 fastapi>=0.110
 uvicorn>=0.29
+pydantic>=2.6
+# Data sources
 httpx>=0.27
 nba_api>=1.10
+pdfplumber>=0.11
+# AI (Gemini, free tier via Google AI Studio)
+google-genai>=1.0
+# Settings and time zones
 python-dotenv>=1.0
 tzdata>=2024.1
+# Tests
 pytest>=8.0
