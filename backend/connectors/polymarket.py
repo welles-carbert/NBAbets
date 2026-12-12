@@ -39,26 +39,49 @@ def _get(client: httpx.Client, path: str, params: dict, retries: int = 3):
     raise RuntimeError(f"Polymarket request failed: {path}")
 
 
-def fetch_nba_events() -> list[dict]:
+def game_slugs(game: dict, game_date: date) -> list[str]:
+    """Polymarket names game pages like 'nba-uta-phx-2026-10-16' (away-home-date). Try both orders."""
+    a, h = (game.get("away_tricode") or "").lower(), (game.get("home_tricode") or "").lower()
+    d = game_date.isoformat()
+    return [f"nba-{a}-{h}-{d}", f"nba-{h}-{a}-{d}"] if a and h else []
+
+
+def fetch_nba_events(games: list[dict] | None = None, game_date: date | None = None) -> list[dict]:
+    """Tonight's NBA game events.
+
+    1. Direct lookup by each game's slug (fast, exact).
+    2. If any game wasn't found that way (Polymarket may abbreviate a team
+       differently), scan the open NBA events list as a fallback.
+    """
     if config.FIXTURES:
         return _fixtures.load("polymarket_events.json")
-    events: list[dict] = []
+    events: dict[str, dict] = {}
+    found_games = 0
     with httpx.Client(timeout=30, headers={"User-Agent": "NBAbets/0.1 (student project)"}) as client:
-        for page in range(MAX_PAGES):
-            batch = _get(client, "/events", {
-                "tag_slug": "nba",
-                "active": "true",
-                "closed": "false",
-                "limit": PAGE_SIZE,
-                "offset": page * PAGE_SIZE,
-            })
-            if not batch:
-                break
-            events.extend(batch)
-            if len(batch) < PAGE_SIZE:
-                break
-            time.sleep(0.3)
-    return events
+        for g in games or []:
+            for slug in game_slugs(g, game_date):
+                batch = [ev for ev in (_get(client, "/events", {"slug": slug}) or [])
+                         if str(ev.get("slug", "")).lower() == slug]
+                if batch:
+                    for ev in batch:
+                        events[str(ev.get("id"))] = ev
+                    found_games += 1
+                    break
+                time.sleep(0.15)
+        if not games or found_games < len(games):
+            for page in range(MAX_PAGES):
+                batch = _get(client, "/events", {
+                    "tag_slug": "nba", "active": "true", "closed": "false",
+                    "limit": PAGE_SIZE, "offset": page * PAGE_SIZE,
+                })
+                if not batch:
+                    break
+                for ev in batch:
+                    events.setdefault(str(ev.get("id")), ev)
+                if len(batch) < PAGE_SIZE:
+                    break
+                time.sleep(0.3)
+    return list(events.values())
 
 
 # ---------- parse ----------
