@@ -1,0 +1,37 @@
+[
+  {
+    "_note": "SAMPLE DATA for offline demos/tests. Shapes follow the Gamma API docs; prices are invented.",
+    "id": "900101",
+    "slug": "nba-bos-mil-__TODAY__",
+    "title": "Celtics vs. Bucks",
+    "startTime": "__TOMORROW__T01:00:00Z",
+    "markets": [
+      {"id": "m-101-ml", "question": "Celtics vs. Bucks", "sportsMarketType": "moneyline", "outcomes": "[\"Celtics\", \"Bucks\"]", "outcomePrices": "[\"0.46\", \"0.54\"]", "volumeNum": 182000, "liquidityNum": 41000, "bestBid": 0.45, "bestAsk": 0.47, "gameStartTime": "__TOMORROW__ 01:00:00+00", "closed": false},
+      {"id": "m-101-sp", "question": "Spread: Bucks (-1.5)", "sportsMarketType": "spreads", "line": -1.5, "outcomes": "[\"Bucks\", \"Celtics\"]", "outcomePrices": "[\"0.51\", \"0.49\"]", "volumeNum": 64000, "liquidityNum": 18000, "gameStartTime": "__TOMORROW__ 01:00:00+00", "closed": false},
+      {"id": "m-101-tot", "question": "Celtics vs. Bucks: O/U 228.5", "sportsMarketType": "totals", "line": 228.5, "outcomes": "[\"Over\", \"Under\"]", "outcomePrices": "[\"0.48\", \"0.52\"]", "volumeNum": 51000, "liquidityNum": 15000, "gameStartTime": "__TOMORROW__ 01:00:00+00", "closed": false},
+      {"id": "m-101-pp1", "question": "Sample Forward: Points O/U 30.5", "groupItemTitle": "Sample Forward", "sportsMarketType": "points", "line": 30.5, "outcomes": "[\"Over\", \"Under\"]", "outcomePrices": "[\"0.47\", \"0.53\"]", "volumeNum": 12000, "liquidityNum": 4000, "gameStartTime": "__TOMORROW__ 01:00:00+00", "closed": false},
+      {"id": "m-101-rb1", "question": "Sample Forward: Rebounds O/U 11.5", "groupItemTitle": "Sample Forward", "sportsMarketType": "rebounds", "line": 11.5, "outcomes": "[\"Over\", \"Under\"]", "outcomePrices": "[\"0.44\", \"0.56\"]", "volumeNum": 5200, "liquidityNum": 1900, "gameStartTime": "__TOMORROW__ 01:00:00+00", "closed": false},
+      {"id": "m-101-1h", "question": "1st Half Moneyline: Celtics vs. Bucks", "sportsMarketType": "first_half_moneyline", "outcomes": "[\"Celtics\", \"Bucks\"]", "outcomePrices": "[\"0.48\", \"0.52\"]", "volumeNum": 3000, "gameStartTime": "__TOMORROW__ 01:00:00+00", "closed": false}
+    ]
+  },
+  {
+    "id": "900102",
+    "slug": "nba-lal-den-__TODAY__",
+    "title": "Lakers vs. Nuggets",
+    "startTime": "__TOMORROW__T02:00:00Z",
+    "markets": [
+      {"id": "m-102-ml", "question": "Lakers vs. Nuggets", "sportsMarketType": "moneyline", "outcomes": "[\"Lakers\", \"Nuggets\"]", "outcomePrices": "[\"0.36\", \"0.64\"]", "volumeNum": 240000, "liquidityNum": 52000, "gameStartTime": "__TOMORROW__ 02:00:00+00", "closed": false},
+      {"id": "m-102-tot", "question": "Lakers vs. Nuggets: O/U 231.5", "sportsMarketType": "totals", "line": 231.5, "outcomes": "[\"Over\", \"Under\"]", "outcomePrices": "[\"0.50\", \"0.50\"]", "volumeNum": 70000, "liquidityNum": 20000, "gameStartTime": "__TOMORROW__ 02:00:00+00", "closed": false},
+      {"id": "m-102-as1", "question": "Sample Center: Assists O/U 9.5", "groupItemTitle": "Sample Center", "sportsMarketType": "assists", "line": 9.5, "outcomes": "[\"Over\", \"Under\"]", "outcomePrices": "[\"0.55\", \"0.45\"]", "volumeNum": 8000, "liquidityNum": 2500, "gameStartTime": "__TOMORROW__ 02:00:00+00", "closed": false}
+    ]
+  },
+  {
+    "id": "900199",
+    "slug": "nba-champion-2027",
+    "title": "NBA Champion 2027",
+    "startTime": "2026-10-20T00:00:00Z",
+    "markets": [
+      {"id": "m-fut-1", "question": "Will the Nuggets win the 2027 NBA Finals?", "outcomes": "[\"Yes\", \"No\"]", "outcomePrices": "[\"0.12\", \"0.88\"]", "volumeNum": 900000, "closed": false}
+    ]
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "_note": "SAMPLE DATA for offline demos/tests. Not a real slate.",
+  "GameHeader": [
+    {"gameId": "0022600301", "gameCode": "__TODAY_COMPACT__/BOSMIL", "gameStatus": 1, "gameStatusText": "8:00 pm ET", "gameTimeUTC": "__TOMORROW__T01:00:00Z"},
+    {"gameId": "0022600302", "gameCode": "__TODAY_COMPACT__/LALDEN", "gameStatus": 1, "gameStatusText": "9:00 pm ET", "gameTimeUTC": "__TOMORROW__T02:00:00Z"}
+  ],
+  "LineScore": [
+    {"gameId": "0022600301", "teamId": 1610612749, "teamCity": "Milwaukee", "teamName": "Bucks", "teamTricode": "MIL"},
+    {"gameId": "0022600301", "teamId": 1610612738, "teamCity": "Boston", "teamName": "Celtics", "teamTricode": "BOS"},
+    {"gameId": "0022600302", "teamId": 1610612747, "teamCity": "Los Angeles", "teamName": "Lakers", "teamTricode": "LAL"},
+    {"gameId": "0022600302", "teamId": 1610612743, "teamCity": "Denver", "teamName": "Nuggets", "teamTricode": "DEN"}
+  ]
+}
