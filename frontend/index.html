@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NBAbets</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">●</span> NBAbets <span class="muted small" id="nbaDate"></span></div>
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-view="tonight">Tonight</button>
+    <button class="tab" data-view="picks">Picks</button>
+    <button class="tab" data-view="results">Results</button>
+  </nav>
+  <div class="chips">
+    <span class="chip" id="aiChip">AI …</span>
+    <span class="chip" id="bankChip">Bankroll …</span>
+    <button class="ghost" id="chatToggle">Chat</button>
+  </div>
+</header>
+
+<div class="layout">
+<main>
+  <!-- ============ TONIGHT ============ -->
+  <section id="view-tonight" class="view">
+    <div class="fresh card">
+      <div class="row between">
+        <strong>Data</strong>
+        <div class="row gap"><span id="freshMsg" class="muted small"></span><button id="refreshBtn" class="ghost">Refresh</button></div>
+      </div>
+      <div id="sources" class="sources"></div>
+    </div>
+
+    <div class="row between section-head">
+      <h2>1 · Pick games</h2>
+      <button class="link" id="selectAll">Select all</button>
+    </div>
+    <div id="games" class="games"><div class="muted">Loading tonight's slate…</div></div>
+
+    <h2 class="section-head">2 · Pick bet types</h2>
+    <div id="types" class="pills"></div>
+
+    <h2 class="section-head">3 · Budget and risk</h2>
+    <div class="card builder">
+      <label>Stake per bet<select id="budget"></select></label>
+      <div>
+        <div class="label">Risk</div>
+        <div class="seg" id="risk">
+          <button data-risk="low">Low</button><button data-risk="medium" class="on">Medium</button><button data-risk="high">High</button>
+        </div>
+        <div class="muted small" id="riskHelp"></div>
+      </div>
+    </div>
+
+    <div class="row gap evaluate-row">
+      <button id="evaluateBtn" class="primary" disabled>Find best bets</button>
+      <span id="evalMsg" class="muted"></span>
+    </div>
+  </section>
+
+  <!-- ============ PICKS ============ -->
+  <section id="view-picks" class="view hidden">
+    <div class="row between section-head">
+      <div><h2>Top picks</h2><div class="muted small" id="runMeta"></div></div>
+      <button id="copySlip" class="ghost" disabled>Copy slip</button>
+    </div>
+    <div id="picks" class="picks"><div class="muted">No picks yet. Choose games on Tonight and press Find best bets.</div></div>
+    <p class="muted small disclaimer">Paper bets only: the app never places real wagers. "Take at" is the worst price still worth it if you place the bet yourself in another app. Follow your state's laws and age limits.</p>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section id="view-results" class="view hidden">
+    <div class="row between section-head">
+      <h2>Results</h2>
+      <div class="row gap"><span id="gradeMsg" class="muted small"></span><button id="gradeBtn" class="ghost">Grade finished games</button></div>
+    </div>
+    <div class="tiles" id="tiles"></div>
+    <div class="card"><div class="label">Settled bankroll over time (open bets not counted until graded)</div><div id="chart"></div></div>
+    <div class="row between section-head">
+      <h3>Paper bets</h3>
+      <select id="betFilter"><option value="">All</option><option value="open">Open</option><option value="won">Won</option><option value="lost">Lost</option><option value="void">Void</option></select>
+    </div>
+    <div class="table-wrap"><table id="bets"><thead><tr><th>Date</th><th>Bet</th><th>Price</th><th>Stake</th><th>Status</th><th>Result</th></tr></thead><tbody></tbody></table></div>
+  </section>
+</main>
+
+<!-- ============ CHAT ============ -->
+<aside id="chat" class="chat hidden">
+  <div class="row between chat-head"><strong>Ask the AI</strong><div class="row gap"><button class="link" id="chatClear">Clear</button><button class="link" id="chatClose">Close</button></div></div>
+  <div class="muted small">Answers come only from tonight's data and picks.</div>
+  <div id="chatLog" class="chat-log"></div>
+  <form id="chatForm" class="chat-form">
+    <input id="chatInput" placeholder="e.g. Why is the top pick ranked first?" autocomplete="off">
+    <button class="primary" type="submit">Send</button>
+  </form>
+</aside>
+</div>
+
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="row between"><strong id="modalTitle">What the AI saw</strong><button class="link" id="modalClose">Close</button></div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>

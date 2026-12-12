@@ -1,0 +1,9 @@
+{
+  "_note": "SAMPLE DATA for offline demos/tests. Invented injury statuses.",
+  "report_url": "sample://injury-report",
+  "rows": [
+    {"team": "Milwaukee Bucks", "player": "Big, Sample", "status": "Out", "reason": "Injury/Illness - Left Ankle; Sprain"},
+    {"team": "Los Angeles Lakers", "player": "Star, Sample", "status": "Questionable", "reason": "Injury/Illness - Right Knee; Soreness"},
+    {"team": "Denver Nuggets", "player": "Defender, Sample", "status": "Probable", "reason": "Rest"}
+  ]
+}

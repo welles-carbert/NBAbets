@@ -1,0 +1,99 @@
+{
+ "_note": "SAMPLE DATA for offline demos/tests. Invented final scores, used to demo grading.",
+ "0022600301": {
+  "status": 3,
+  "status_text": "Final",
+  "home": {
+   "tricode": "MIL",
+   "score": 109,
+   "players": [
+    {
+     "name": "Sample Forward",
+     "played": true,
+     "pts": 28,
+     "reb": 10,
+     "ast": 7,
+     "fg3m": 1
+    },
+    {
+     "name": "Sample Big",
+     "played": false,
+     "pts": 0,
+     "reb": 0,
+     "ast": 0,
+     "fg3m": 0
+    }
+   ]
+  },
+  "away": {
+   "tricode": "BOS",
+   "score": 114,
+   "players": [
+    {
+     "name": "Sample Wing",
+     "played": true,
+     "pts": 24,
+     "reb": 7,
+     "ast": 6,
+     "fg3m": 2
+    },
+    {
+     "name": "Sample Shooter",
+     "played": true,
+     "pts": 19,
+     "reb": 3,
+     "ast": 2,
+     "fg3m": 5
+    }
+   ]
+  }
+ },
+ "0022600302": {
+  "status": 3,
+  "status_text": "Final",
+  "home": {
+   "tricode": "DEN",
+   "score": 125,
+   "players": [
+    {
+     "name": "Sample Center",
+     "played": true,
+     "pts": 25,
+     "reb": 11,
+     "ast": 12,
+     "fg3m": 1
+    },
+    {
+     "name": "Sample Defender",
+     "played": true,
+     "pts": 9,
+     "reb": 5,
+     "ast": 1,
+     "fg3m": 1
+    }
+   ]
+  },
+  "away": {
+   "tricode": "LAL",
+   "score": 111,
+   "players": [
+    {
+     "name": "Sample Guard",
+     "played": true,
+     "pts": 21,
+     "reb": 4,
+     "ast": 9,
+     "fg3m": 2
+    },
+    {
+     "name": "Sample Star",
+     "played": true,
+     "pts": 30,
+     "reb": 8,
+     "ast": 6,
+     "fg3m": 3
+    }
+   ]
+  }
+ }
+}

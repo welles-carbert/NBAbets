@@ -1,0 +1,9 @@
+{
+  "_note": "SAMPLE DATA for offline demos/tests. Not real ratings.",
+  "LeagueDashTeamStats": [
+    {"TEAM_ID": 1610612738, "TEAM_NAME": "Boston Celtics", "GP": 10, "W": 7, "L": 3, "OFF_RATING": 119.2, "DEF_RATING": 110.1, "NET_RATING": 9.1, "PACE": 98.4},
+    {"TEAM_ID": 1610612749, "TEAM_NAME": "Milwaukee Bucks", "GP": 10, "W": 5, "L": 5, "OFF_RATING": 115.6, "DEF_RATING": 114.9, "NET_RATING": 0.7, "PACE": 100.2},
+    {"TEAM_ID": 1610612747, "TEAM_NAME": "Los Angeles Lakers", "GP": 10, "W": 6, "L": 4, "OFF_RATING": 116.8, "DEF_RATING": 113.0, "NET_RATING": 3.8, "PACE": 99.6},
+    {"TEAM_ID": 1610612743, "TEAM_NAME": "Denver Nuggets", "GP": 10, "W": 8, "L": 2, "OFF_RATING": 120.4, "DEF_RATING": 111.5, "NET_RATING": 8.9, "PACE": 97.1}
+  ]
+}
