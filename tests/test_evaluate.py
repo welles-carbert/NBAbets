@@ -90,3 +90,15 @@ def test_bad_inputs(conn):
         evaluate.run_evaluation(conn, _ids(conn), None, 10, 20, "yolo")
     with pytest.raises(evaluate.EvaluationError):
         evaluate.run_evaluation(conn, _ids(conn), ["player_points"], 10, 20, "low")
+
+
+def test_markets_without_volume_still_qualify(conn):
+    # Real Polymarket game markets often report liquidity but no volume.
+    conn.execute("UPDATE markets SET volume = NULL")
+    conn.commit()
+    r = evaluate.run_evaluation(conn, _ids(conn), None, 10, 20, "medium", place=False)
+    assert r["picks"], "markets with only liquidity must not be filtered out"
+    conn.execute("UPDATE markets SET liquidity = NULL")
+    conn.commit()
+    r = evaluate.run_evaluation(conn, _ids(conn), None, 10, 20, "medium", place=False)
+    assert r["picks"] and any("not reported" in c for p in r["picks"] for c in p["cons"])

@@ -77,7 +77,7 @@ def run_refresh(conn: sqlite3.Connection, force: bool = False) -> dict:
 
         markets = _step(
             conn, "polymarket",
-            lambda: polymarket.parse_markets(polymarket.fetch_nba_events(), game_date, games),
+            lambda: polymarket.parse_markets(polymarket.fetch_nba_events(games, game_date), game_date, games),
             summary,
         )
         if markets is not None:

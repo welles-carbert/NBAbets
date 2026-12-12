@@ -49,7 +49,7 @@ def _offline_assessment(c: dict) -> dict:
     edge = c["model_prob"] - c["market_prob"]
     flags = c.get("flags") or []
     conf = "high" if edge >= 0.06 and not flags else "medium" if edge >= 0.03 else "low"
-    if conf == "high" and (c["volume"] or 0) < 20000:
+    if conf == "high" and not size_ok(c["volume"], c.get("size_kind", "traded"), 20000):
         conf = "medium"  # thin markets move easily; don't call them high confidence
     if any("Questionable" in f or "Doubtful" in f or "only" in f for f in flags):
         conf = "low"
@@ -65,8 +65,10 @@ def _offline_assessment(c: dict) -> dict:
             pros.append(f"Projects {c['side']} to {verb} by {abs(margin):.1f} points")
     pros.append(f"Model {c['model_prob']:.0%} vs market {c['market_prob']:.0%}")
     cons.extend(flags[:2])
-    if c["volume"] is not None and c["volume"] < 10000:
-        cons.append(f"Thin market (${c['volume']:,.0f} traded)")
+    if c["volume"] is None:
+        cons.append("Market size not reported")
+    elif not size_ok(c["volume"], c.get("size_kind", "traded"), 10000):
+        cons.append(f"Thin market (${c['volume']:,.0f} {c.get('size_kind', 'traded')})")
     if edge < 0.04:
         cons.append("Small edge; within normal model error")
     return {"adjusted_prob": c["model_prob"], "confidence": conf, "pros": pros, "cons": cons or ["No specific risks flagged in the data"]}
@@ -87,6 +89,21 @@ def _clamp_ai(model_prob: float, ai: dict) -> dict:
             "cons": [str(x) for x in (ai.get("cons") or [])][:3]}
 
 
+def market_size(m: dict) -> tuple[float | None, str]:
+    """How much money is behind a market. Game markets often report liquidity but no volume."""
+    if m.get("volume") is not None:
+        return float(m["volume"]), "traded"
+    if m.get("liquidity") is not None:
+        return float(m["liquidity"]), "liquidity"
+    return None, "unknown"
+
+
+def size_ok(size: float | None, kind: str, min_volume: float) -> bool:
+    if size is None:
+        return True  # unknown size: don't drop the market, the cons will say so
+    return size >= (min_volume / 4 if kind == "liquidity" else min_volume)
+
+
 def gather_candidates(conn, game: dict, bet_types: set[str], min_volume: float) -> list[dict]:
     rows = db.rows_to_dicts(conn.execute(
         "SELECT m.*, p.probs AS proj_probs, p.mean AS proj_mean, p.flags AS proj_flags "
@@ -95,7 +112,8 @@ def gather_candidates(conn, game: dict, bet_types: set[str], min_volume: float) 
     ))
     out = []
     for m in rows:
-        if m["market_type"] not in bet_types or (m["volume"] or 0) < min_volume:
+        size, size_kind = market_size(m)
+        if m["market_type"] not in bet_types or not size_ok(size, size_kind, min_volume):
             continue
         probs = json.loads(m["proj_probs"]) if isinstance(m["proj_probs"], str) else m["proj_probs"]
         flags = json.loads(m["proj_flags"]) if isinstance(m["proj_flags"], str) else (m["proj_flags"] or [])
@@ -112,7 +130,7 @@ def gather_candidates(conn, game: dict, bet_types: set[str], min_volume: float) 
                 "market_type": m["market_type"], "label": o["label"], "outcome_index": o["index"],
                 "outcome": o["outcome"], "side": o["side"], "subject": o["subject"], "line": o["line"],
                 "market_prob": round(p, 4), "model_prob": round(q, 4), "model_mean": m["proj_mean"],
-                "volume": m["volume"], "flags": flags, "home": game["home_tricode"],
+                "volume": size, "size_kind": size_kind, "flags": flags, "home": game["home_tricode"],
             })
     return out
 

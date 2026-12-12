@@ -49,6 +49,7 @@ def build_game_packet(conn, game: dict, candidates: list[dict], logs_index: dict
     for c in candidates:
         item = {k: c[k] for k in ("id", "market_type", "label", "line", "market_prob", "model_prob", "volume")}
         item["model_mean"] = c.get("model_mean")
+        item["size_kind"] = c.get("size_kind", "traded")
         if c.get("flags"):
             item["flags"] = c["flags"]
         if c["market_type"] in mk.PROP_STAT:

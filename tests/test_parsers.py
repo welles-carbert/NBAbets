@@ -77,3 +77,26 @@ def test_parse_markets_filters_by_date_and_flattens():
     r = rows[0]
     assert r["game_id"] == "G1" and r["market_type"] == "total" and r["line"] == 228.5
     assert json.loads(r["prices"]) == [0.48, 0.52]
+
+
+def test_game_slugs_follow_polymarket_pattern():
+    g = {"away_tricode": "UTA", "home_tricode": "PHX"}
+    assert polymarket.game_slugs(g, date(2026, 10, 16))[0] == "nba-uta-phx-2026-10-16"
+
+
+def test_real_shape_without_line_or_volume():
+    # Shape copied from a real Gamma API game event (Oct 2026): no line/volumeNum fields.
+    ev = {"id": "1", "title": "Jazz vs. Suns", "slug": "nba-uta-phx-2026-10-16", "startTime": "2026-10-17T02:00:00Z",
+          "markets": [
+              {"id": "a", "question": "Jazz vs. Suns", "sportsMarketType": "moneyline",
+               "outcomes": "[\"Jazz\", \"Suns\"]", "outcomePrices": "[\"0.36\", \"0.64\"]",
+               "gameStartTime": "2026-10-17 02:00:00+00", "bestBid": 0.33, "bestAsk": 0.39, "liquidityNum": 5000},
+              {"id": "b", "question": "Jazz vs. Suns: Odd/Even Score", "sportsMarketType": "basketball_odd_even",
+               "outcomes": "[\"Odd\", \"Even\"]", "outcomePrices": "[\"0.51\", \"0.49\"]",
+               "gameStartTime": "2026-10-17 02:00:00+00"}]}
+    games = [{"game_id": "G", "home_name": "Suns", "away_name": "Jazz", "home_tricode": "PHX", "away_tricode": "UTA"}]
+    rows = polymarket.parse_markets([ev], date(2026, 10, 16), games)
+    types = {r["market_type"] for r in rows}
+    assert types == {"moneyline", "other:basketball_odd_even"}
+    ml = next(r for r in rows if r["market_type"] == "moneyline")
+    assert ml["game_id"] == "G" and ml["volume"] is None and ml["liquidity"] == 5000
